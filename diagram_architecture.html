@@ -1,0 +1,875 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Application Architecture - Information Flow</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap');
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    background: #0a0e1a;
+    font-family: 'Inter', sans-serif;
+    color: #e2e8f0;
+    padding: 40px;
+    min-width: 1400px;
+  }
+
+  h1 {
+    text-align: center;
+    font-size: 28px;
+    font-weight: 800;
+    background: linear-gradient(135deg, #60a5fa, #a78bfa, #f472b6);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    margin-bottom: 8px;
+    letter-spacing: -0.5px;
+  }
+
+  .subtitle {
+    text-align: center;
+    color: #64748b;
+    font-size: 14px;
+    margin-bottom: 40px;
+  }
+
+  .diagram {
+    position: relative;
+    width: 1320px;
+    margin: 0 auto;
+  }
+
+  /* ─── LAYER LABELS ─── */
+  .layer-label {
+    position: absolute;
+    left: -20px;
+    font-size: 11px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 2px;
+    color: #475569;
+    writing-mode: vertical-rl;
+    transform: rotate(180deg);
+  }
+
+  /* ─── ZONES ─── */
+  .zone {
+    border-radius: 16px;
+    padding: 20px;
+    margin-bottom: 24px;
+    position: relative;
+  }
+
+  .zone-title {
+    font-size: 13px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 1.5px;
+    margin-bottom: 16px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .zone-title .dot {
+    width: 8px; height: 8px;
+    border-radius: 50%;
+    display: inline-block;
+  }
+
+  /* FRONTEND ZONE */
+  .zone-frontend {
+    background: linear-gradient(135deg, rgba(59,130,246,0.08), rgba(99,102,241,0.05));
+    border: 1px solid rgba(59,130,246,0.2);
+  }
+  .zone-frontend .zone-title { color: #60a5fa; }
+  .zone-frontend .dot { background: #3b82f6; }
+
+  /* BACKEND ZONE */
+  .zone-backend {
+    background: linear-gradient(135deg, rgba(16,185,129,0.08), rgba(5,150,105,0.05));
+    border: 1px solid rgba(16,185,129,0.2);
+  }
+  .zone-backend .zone-title { color: #34d399; }
+  .zone-backend .dot { background: #10b981; }
+
+  /* EXTERNAL ZONE */
+  .zone-external {
+    background: linear-gradient(135deg, rgba(251,146,60,0.08), rgba(245,158,11,0.05));
+    border: 1px solid rgba(251,146,60,0.2);
+  }
+  .zone-external .zone-title { color: #fb923c; }
+  .zone-external .dot { background: #f97316; }
+
+  /* STORAGE ZONE */
+  .zone-storage {
+    background: linear-gradient(135deg, rgba(168,85,247,0.08), rgba(139,92,246,0.05));
+    border: 1px solid rgba(168,85,247,0.2);
+  }
+  .zone-storage .zone-title { color: #c084fc; }
+  .zone-storage .dot { background: #a855f7; }
+
+  /* ─── NODES ─── */
+  .nodes-row {
+    display: flex;
+    gap: 14px;
+    flex-wrap: wrap;
+    justify-content: center;
+  }
+
+  .node {
+    border-radius: 12px;
+    padding: 14px 18px;
+    min-width: 150px;
+    max-width: 200px;
+    text-align: center;
+    position: relative;
+    transition: transform 0.2s;
+  }
+
+  .node:hover { transform: translateY(-2px); }
+
+  .node-name {
+    font-size: 13px;
+    font-weight: 700;
+    margin-bottom: 4px;
+  }
+
+  .node-file {
+    font-size: 10px;
+    font-family: 'Courier New', monospace;
+    opacity: 0.6;
+    margin-bottom: 6px;
+  }
+
+  .node-desc {
+    font-size: 10px;
+    opacity: 0.7;
+    line-height: 1.4;
+  }
+
+  .node-badge {
+    display: inline-block;
+    font-size: 9px;
+    font-weight: 600;
+    padding: 2px 8px;
+    border-radius: 20px;
+    margin-top: 6px;
+  }
+
+  /* Node color variants */
+  .node-react {
+    background: rgba(59,130,246,0.15);
+    border: 1px solid rgba(59,130,246,0.3);
+  }
+  .node-react .node-name { color: #60a5fa; }
+  .node-react .node-badge { background: rgba(59,130,246,0.2); color: #93bbfd; }
+
+  .node-fastapi {
+    background: rgba(16,185,129,0.15);
+    border: 1px solid rgba(16,185,129,0.3);
+  }
+  .node-fastapi .node-name { color: #34d399; }
+  .node-fastapi .node-badge { background: rgba(16,185,129,0.2); color: #6ee7b7; }
+
+  .node-scraper {
+    background: rgba(6,182,212,0.15);
+    border: 1px solid rgba(6,182,212,0.3);
+  }
+  .node-scraper .node-name { color: #22d3ee; }
+  .node-scraper .node-badge { background: rgba(6,182,212,0.2); color: #67e8f9; }
+
+  .node-api {
+    background: rgba(251,146,60,0.15);
+    border: 1px solid rgba(251,146,60,0.3);
+  }
+  .node-api .node-name { color: #fb923c; }
+  .node-api .node-badge { background: rgba(251,146,60,0.2); color: #fdba74; }
+
+  .node-storage {
+    background: rgba(168,85,247,0.15);
+    border: 1px solid rgba(168,85,247,0.3);
+  }
+  .node-storage .node-name { color: #c084fc; }
+  .node-storage .node-badge { background: rgba(168,85,247,0.2); color: #d8b4fe; }
+
+  .node-google {
+    background: rgba(239,68,68,0.15);
+    border: 1px solid rgba(239,68,68,0.3);
+  }
+  .node-google .node-name { color: #f87171; }
+  .node-google .node-badge { background: rgba(239,68,68,0.2); color: #fca5a5; }
+
+  /* ─── ARROW FLOW ROWS ─── */
+  .flow-section {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0;
+    margin: 12px 0;
+    flex-wrap: nowrap;
+  }
+
+  .flow-arrow {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding: 0 6px;
+  }
+
+  .flow-arrow .arrow-line {
+    font-size: 18px;
+    color: #475569;
+    font-weight: 700;
+  }
+
+  .flow-arrow .arrow-label {
+    font-size: 8px;
+    color: #64748b;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    white-space: nowrap;
+  }
+
+  /* ─── CONNECTORS (CSS arrows) ─── */
+  .connector {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 8px 0;
+  }
+
+  .connector svg {
+    width: 100%;
+    max-width: 800px;
+    height: 50px;
+  }
+
+  .connector path {
+    fill: none;
+    stroke-width: 2;
+  }
+
+  .connector text {
+    font-size: 10px;
+    font-family: 'Inter', sans-serif;
+    font-weight: 600;
+  }
+
+  /* ─── STEP NUMBERS ─── */
+  .step-badge {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 22px;
+    height: 22px;
+    border-radius: 50%;
+    font-size: 11px;
+    font-weight: 800;
+    margin-right: 6px;
+    flex-shrink: 0;
+  }
+
+  .step-blue { background: rgba(59,130,246,0.3); color: #93c5fd; }
+  .step-green { background: rgba(16,185,129,0.3); color: #6ee7b7; }
+  .step-orange { background: rgba(251,146,60,0.3); color: #fdba74; }
+  .step-purple { background: rgba(168,85,247,0.3); color: #d8b4fe; }
+  .step-red { background: rgba(239,68,68,0.3); color: #fca5a5; }
+
+  /* ─── FLOW DESCRIPTION ─── */
+  .flow-steps {
+    display: flex;
+    align-items: flex-start;
+    justify-content: center;
+    gap: 6px;
+    margin: 16px 0;
+    flex-wrap: wrap;
+  }
+
+  .flow-step {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    background: rgba(30,41,59,0.8);
+    border: 1px solid rgba(71,85,105,0.3);
+    border-radius: 8px;
+    padding: 8px 12px;
+    font-size: 11px;
+    color: #cbd5e1;
+  }
+
+  .flow-step-arrow {
+    color: #475569;
+    font-size: 16px;
+    display: flex;
+    align-items: center;
+  }
+
+  /* ─── LEGEND ─── */
+  .legend {
+    display: flex;
+    justify-content: center;
+    gap: 24px;
+    margin-top: 30px;
+    padding-top: 20px;
+    border-top: 1px solid rgba(71,85,105,0.3);
+  }
+
+  .legend-item {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 12px;
+    color: #94a3b8;
+  }
+
+  .legend-color {
+    width: 14px;
+    height: 14px;
+    border-radius: 4px;
+  }
+
+  /* ─── TWO COLUMN LAYOUT ─── */
+  .two-col {
+    display: flex;
+    gap: 20px;
+  }
+
+  .two-col > div {
+    flex: 1;
+  }
+
+  /* ─── SVG DIAGRAM ─── */
+  .svg-diagram {
+    width: 100%;
+    margin: 20px 0;
+  }
+
+  .svg-diagram svg {
+    width: 100%;
+    height: auto;
+  }
+
+  /* ─── DATA FLOW TABLE ─── */
+  .flow-table {
+    width: 100%;
+    border-collapse: separate;
+    border-spacing: 0;
+    margin-top: 20px;
+    font-size: 12px;
+  }
+
+  .flow-table th {
+    background: rgba(30,41,59,0.9);
+    padding: 10px 14px;
+    text-align: left;
+    font-weight: 600;
+    color: #94a3b8;
+    text-transform: uppercase;
+    font-size: 10px;
+    letter-spacing: 1px;
+    border-bottom: 1px solid rgba(71,85,105,0.3);
+  }
+
+  .flow-table td {
+    padding: 10px 14px;
+    border-bottom: 1px solid rgba(30,41,59,0.5);
+    color: #cbd5e1;
+    vertical-align: top;
+  }
+
+  .flow-table tr:hover td {
+    background: rgba(30,41,59,0.3);
+  }
+
+  .file-tag {
+    display: inline-block;
+    font-family: 'Courier New', monospace;
+    font-size: 10px;
+    padding: 2px 6px;
+    border-radius: 4px;
+    background: rgba(30,41,59,0.8);
+    border: 1px solid rgba(71,85,105,0.3);
+    color: #e2e8f0;
+    margin: 1px 0;
+  }
+
+  /* ─── MAIN FLOW CHART ─── */
+  .main-flow {
+    position: relative;
+    width: 100%;
+    margin: 20px auto;
+  }
+
+  .flow-lane {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 12px;
+    margin: 8px 0;
+    position: relative;
+  }
+
+  .flow-box {
+    border-radius: 10px;
+    padding: 12px 16px;
+    text-align: center;
+    min-width: 140px;
+    position: relative;
+  }
+
+  .flow-box-title {
+    font-size: 12px;
+    font-weight: 700;
+    margin-bottom: 2px;
+  }
+
+  .flow-box-file {
+    font-size: 9px;
+    font-family: 'Courier New', monospace;
+    opacity: 0.5;
+  }
+
+  .flow-box-desc {
+    font-size: 9px;
+    opacity: 0.6;
+    margin-top: 4px;
+  }
+
+  .arrow-right {
+    font-size: 20px;
+    color: #475569;
+    flex-shrink: 0;
+  }
+
+  .arrow-down {
+    font-size: 20px;
+    color: #475569;
+    text-align: center;
+    margin: 4px 0;
+  }
+
+  .arrow-down-label {
+    font-size: 9px;
+    color: #64748b;
+    text-align: center;
+    margin-top: -4px;
+    margin-bottom: 4px;
+  }
+
+  .fb { background: rgba(59,130,246,0.12); border: 1px solid rgba(59,130,246,0.25); }
+  .fb .flow-box-title { color: #60a5fa; }
+
+  .bb { background: rgba(16,185,129,0.12); border: 1px solid rgba(16,185,129,0.25); }
+  .bb .flow-box-title { color: #34d399; }
+
+  .sb { background: rgba(6,182,212,0.12); border: 1px solid rgba(6,182,212,0.25); }
+  .sb .flow-box-title { color: #22d3ee; }
+
+  .eb { background: rgba(251,146,60,0.12); border: 1px solid rgba(251,146,60,0.25); }
+  .eb .flow-box-title { color: #fb923c; }
+
+  .pb { background: rgba(168,85,247,0.12); border: 1px solid rgba(168,85,247,0.25); }
+  .pb .flow-box-title { color: #c084fc; }
+
+  .gb { background: rgba(239,68,68,0.12); border: 1px solid rgba(239,68,68,0.25); }
+  .gb .flow-box-title { color: #f87171; }
+
+  /* Step number in circle */
+  .step-num {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 20px;
+    height: 20px;
+    border-radius: 50%;
+    font-size: 10px;
+    font-weight: 800;
+    margin-right: 4px;
+  }
+
+  .sn-blue { background: rgba(59,130,246,0.3); color: #93c5fd; }
+  .sn-green { background: rgba(16,185,129,0.3); color: #6ee7b7; }
+  .sn-cyan { background: rgba(6,182,212,0.3); color: #67e8f9; }
+  .sn-orange { background: rgba(251,146,60,0.3); color: #fdba74; }
+  .sn-purple { background: rgba(168,85,247,0.3); color: #d8b4fe; }
+  .sn-red { background: rgba(239,68,68,0.3); color: #fca5a5; }
+  .sn-gray { background: rgba(100,116,139,0.3); color: #cbd5e1; }
+
+  /* Section headers */
+  .section-header {
+    font-size: 14px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 2px;
+    margin: 24px 0 12px;
+    padding-left: 4px;
+  }
+
+  .section-header.blue { color: #60a5fa; }
+  .section-header.green { color: #34d399; }
+  .section-header.orange { color: #fb923c; }
+
+  /* Branch layout */
+  .branch-container {
+    display: flex;
+    gap: 16px;
+    justify-content: center;
+    margin: 8px 0;
+  }
+
+  .branch {
+    flex: 1;
+    max-width: 320px;
+  }
+
+  .branch-label {
+    font-size: 10px;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    text-align: center;
+    margin-bottom: 8px;
+    padding: 4px;
+    border-radius: 6px;
+  }
+
+  .branch-label.wiki { color: #22d3ee; background: rgba(6,182,212,0.1); }
+  .branch-label.google { color: #f87171; background: rgba(239,68,68,0.1); }
+
+  .tech-tags {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 4px;
+    margin-top: 6px;
+    justify-content: center;
+  }
+
+  .tech-tag {
+    font-size: 8px;
+    padding: 2px 6px;
+    border-radius: 4px;
+    background: rgba(30,41,59,0.6);
+    border: 1px solid rgba(71,85,105,0.2);
+    color: #94a3b8;
+  }
+</style>
+</head>
+<body>
+
+<h1>Relationship Explorer — Information Flow Architecture</h1>
+<p class="subtitle">React + FastAPI + Wikidata/Wikipedia/Google — OSINT Graph Application</p>
+
+<div class="diagram">
+
+  <!-- ═══════════════════════ FRONTEND ZONE ═══════════════════════ -->
+  <div class="zone zone-frontend">
+    <div class="zone-title"><span class="dot"></span> FRONTEND — React 19 + TypeScript + Vite</div>
+
+    <div class="flow-lane">
+      <div class="flow-box fb">
+        <div class="flow-box-title"><span class="step-num sn-blue">1</span> GraphExplorer.tsx</div>
+        <div class="flow-box-file">src/pages/GraphExplorer.tsx</div>
+        <div class="flow-box-desc">User types query + depth (1-3)</div>
+      </div>
+      <div class="arrow-right">→</div>
+      <div class="flow-box fb">
+        <div class="flow-box-title"><span class="step-num sn-blue">2</span> useGraphManager</div>
+        <div class="flow-box-file">src/hooks/useGraphManager.ts</div>
+        <div class="flow-box-desc">handleSearch(term) → setLoading(true)</div>
+      </div>
+      <div class="arrow-right">→</div>
+      <div class="flow-box fb">
+        <div class="flow-box-title"><span class="step-num sn-blue">3</span> api.ts → fetch()</div>
+        <div class="flow-box-file">src/services/api.ts</div>
+        <div class="flow-box-desc">GET /api/search?q=...&depth=...</div>
+      </div>
+      <div class="arrow-right">→</div>
+      <div class="flow-box fb">
+        <div class="flow-box-title"><span class="step-num sn-blue">3b</span> api.ts → fetch()</div>
+        <div class="flow-box-file">src/services/api.ts</div>
+        <div class="flow-box-desc">GET /api/osint/search?query=...&platform=...</div>
+      </div>
+    </div>
+
+    <div class="flow-lane" style="margin-top: 4px;">
+      <div class="flow-box fb">
+        <div class="flow-box-title"><span class="step-num sn-gray">12</span> React State Update</div>
+        <div class="flow-box-file">src/hooks/useGraphManager.ts</div>
+        <div class="flow-box-desc">setNodes() / setEdges() + filter by type/confidence</div>
+      </div>
+      <div class="arrow-right">→</div>
+      <div class="flow-box fb">
+        <div class="flow-box-title"><span class="step-num sn-gray">13</span> GraphCanvas (ReactFlow)</div>
+        <div class="flow-box-file">src/components/GraphCanvas.tsx</div>
+        <div class="flow-box-desc">Interactive graph with dagre layout</div>
+      </div>
+      <div class="arrow-right">→</div>
+      <div class="flow-box fb">
+        <div class="flow-box-title"><span class="step-num sn-gray">13b</span> DetailPanel</div>
+        <div class="flow-box-file">src/components/DetailPanel.tsx</div>
+        <div class="flow-box-desc">Node/Edge details, sources, links</div>
+      </div>
+      <div class="arrow-right">→</div>
+      <div class="flow-box fb">
+        <div class="flow-box-title"><span class="step-num sn-gray">13c</span> OSINTSearchModule</div>
+        <div class="flow-box-file">src/components/OSINTSearchModule.tsx</div>
+        <div class="flow-box-desc">OSINT results table</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ARROW: Frontend → Backend -->
+  <div class="arrow-down">⬇</div>
+  <div class="arrow-down-label">HTTP REST (JSON) — localhost:8000</div>
+
+  <!-- ═══════════════════════ BACKEND ZONE ═══════════════════════ -->
+  <div class="zone zone-backend">
+    <div class="zone-title"><span class="dot"></span> BACKEND — Python FastAPI + Uvicorn</div>
+
+    <div class="flow-lane">
+      <div class="flow-box bb">
+        <div class="flow-box-title"><span class="step-num sn-green">4</span> main.py — Router</div>
+        <div class="flow-box-file">server/main.py</div>
+        <div class="flow-box-desc">3 endpoints: /api/search, /api/history, /api/osint/search</div>
+      </div>
+      <div class="arrow-right">→</div>
+      <div class="flow-box bb">
+        <div class="flow-box-title"><span class="step-num sn-green">5</span> Cache Check</div>
+        <div class="flow-box-file">server/main.py (get_cache_key)</div>
+        <div class="flow-box-desc">MD5 hash → check storage/cache/{hash}.json</div>
+      </div>
+      <div class="arrow-right">→</div>
+      <div class="flow-box bb">
+        <div class="flow-box-title"><span class="step-num sn-green">6</span> GraphScraper</div>
+        <div class="flow-box-file">server/scraper/engine.py</div>
+        <div class="flow-box-desc">Orchestrator: routes to hybrid or legacy scraper</div>
+      </div>
+    </div>
+
+    <div class="flow-lane" style="margin-top: 4px;">
+      <div class="flow-box bb">
+        <div class="flow-box-title"><span class="step-num sn-green">7</span> GraphBuilder</div>
+        <div class="flow-box-file">server/scraper/graph_builder.py</div>
+        <div class="flow-box-desc">Recursive expansion: Wikidata + Wikipedia + Round-robin merge</div>
+      </div>
+      <div class="arrow-right">→</div>
+      <div class="flow-box bb">
+        <div class="flow-box-title"><span class="step-num sn-green">9</span> Pydantic Models</div>
+        <div class="flow-box-file">server/schemas.py</div>
+        <div class="flow-box-desc">Node, Edge, GraphResponse, OSINTResult validation</div>
+      </div>
+      <div class="arrow-right">→</div>
+      <div class="flow-box bb">
+        <div class="flow-box-title"><span class="step-num sn-green">10</span> JSON Cache Save</div>
+        <div class="flow-box-file">server/main.py (Vault)</div>
+        <div class="flow-box-desc">Write result to storage/cache/{hash}.json</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ARROW: Backend → Scrapers -->
+  <div class="arrow-down">⬇</div>
+  <div class="arrow-down-label">Internal function calls + external HTTP requests</div>
+
+  <!-- ═══════════════════════ SCRAPER BRANCHES ═══════════════════════ -->
+  <div class="zone zone-external" style="padding-bottom: 16px;">
+    <div class="zone-title"><span class="dot"></span> DATA SOURCES — Scraping + External APIs</div>
+
+    <div class="branch-container">
+      <!-- Branch 1: Graph Flow -->
+      <div class="branch">
+        <div class="branch-label wiki">GRAPH FLOW (Wikidata + Wikipedia)</div>
+        <div class="flow-lane">
+          <div class="flow-box sb" style="min-width: 130px;">
+            <div class="flow-box-title"><span class="step-num sn-cyan">8a</span> WikidataClient</div>
+            <div class="flow-box-file">scraper/wikidata_client.py</div>
+            <div class="flow-box-desc">search_entity() → Q-ID<br>SPARQL: entity data + relationships + incoming</div>
+          </div>
+          <div class="arrow-right">→</div>
+          <div class="flow-box sb" style="min-width: 130px;">
+            <div class="flow-box-title"><span class="step-num sn-cyan">8b</span> WikipediaEnricher</div>
+            <div class="flow-box-file">scraper/wikipedia_enricher.py</div>
+            <div class="flow-box-desc">summary + image + infobox + sources + links</div>
+          </div>
+          <div class="arrow-right">→</div>
+          <div class="flow-box sb" style="min-width: 130px;">
+            <div class="flow-box-title"><span class="step-num sn-cyan">8f</span> Round-Robin Merge</div>
+            <div class="flow-box-file">scraper/graph_builder.py</div>
+            <div class="flow-box-desc">Outgoing → Incoming → Wiki context</div>
+          </div>
+        </div>
+        <div class="tech-tags">
+          <span class="tech-tag">SPARQL</span>
+          <span class="tech-tag">BeautifulSoup4</span>
+          <span class="tech-tag">wikipedia-api</span>
+          <span class="tech-tag">requests</span>
+          <span class="tech-tag">cachetools TTL</span>
+        </div>
+      </div>
+
+      <!-- Branch 2: OSINT Flow -->
+      <div class="branch">
+        <div class="branch-label google">OSINT FLOW (Google Custom Search)</div>
+        <div class="flow-lane">
+          <div class="flow-box gb" style="min-width: 180px;">
+            <div class="flow-box-title"><span class="step-num sn-red">4b</span> GoogleOSINTClient</div>
+            <div class="flow-box-file">scraper/google_client.py</div>
+            <div class="flow-box-desc">Build dork query per platform<br>site:linkedin.com/in/ or site:facebook.com</div>
+          </div>
+          <div class="arrow-right">→</div>
+          <div class="flow-box gb" style="min-width: 180px;">
+            <div class="flow-box-title"><span class="step-num sn-red">5b</span> Google API</div>
+            <div class="flow-box-file">googleapis.com/customsearch/v1</div>
+            <div class="flow-box-desc">Extract: Title, Link, Snippet, Date from metatags</div>
+          </div>
+        </div>
+        <div class="tech-tags">
+          <span class="tech-tag">GOOGLE_API_KEY</span>
+          <span class="tech-tag">GOOGLE_CX</span>
+          <span class="tech-tag">Dork Queries</span>
+          <span class="tech-tag">pagemap metatags</span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ARROW: Scrapers → External -->
+  <div class="arrow-down">⬇</div>
+  <div class="arrow-down-label">External HTTP requests</div>
+
+  <!-- ═══════════════════════ EXTERNAL APIs ═══════════════════════ -->
+  <div class="zone zone-external" style="background: linear-gradient(135deg, rgba(251,146,60,0.06), rgba(245,158,11,0.03));">
+    <div class="zone-title"><span class="dot"></span> EXTERNAL APIs</div>
+    <div class="flow-lane">
+      <div class="flow-box eb">
+        <div class="flow-box-title">Wikidata SPARQL</div>
+        <div class="flow-box-file">query.wikidata.org/sparql</div>
+        <div class="flow-box-desc">Entity data, outgoing relations, incoming relations</div>
+      </div>
+      <div class="arrow-right" style="opacity: 0.3;">&nbsp;</div>
+      <div class="flow-box eb">
+        <div class="flow-box-title">Wikidata API</div>
+        <div class="flow-box-file">wikidata.org/w/api.php</div>
+        <div class="flow-box-desc">Entity search (name → Q-ID)</div>
+      </div>
+      <div class="arrow-right" style="opacity: 0.3;">&nbsp;</div>
+      <div class="flow-box eb">
+        <div class="flow-box-title">Wikipedia REST</div>
+        <div class="flow-box-file">en.wikipedia.org/api/rest_v1</div>
+        <div class="flow-box-desc">Page summary, thumbnail images</div>
+      </div>
+      <div class="arrow-right" style="opacity: 0.3;">&nbsp;</div>
+      <div class="flow-box eb">
+        <div class="flow-box-title">Wikipedia HTML</div>
+        <div class="flow-box-file">en.wikipedia.org/wiki/*</div>
+        <div class="flow-box-desc">Full page scraping: infobox, sources, links</div>
+      </div>
+      <div class="arrow-right" style="opacity: 0.3;">&nbsp;</div>
+      <div class="flow-box gb">
+        <div class="flow-box-title">Google Search</div>
+        <div class="flow-box-file">googleapis.com/customsearch/v1</div>
+        <div class="flow-box-desc">OSINT dorking: LinkedIn, Facebook</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ═══════════════════════ STORAGE ZONE ═══════════════════════ -->
+  <div class="zone zone-storage" style="margin-top: 16px;">
+    <div class="zone-title"><span class="dot"></span> PERSISTENCE — Local Cache (Neo4j planned)</div>
+    <div class="flow-lane">
+      <div class="flow-box pb">
+        <div class="flow-box-title">JSON Cache Vault</div>
+        <div class="flow-box-file">server/storage/cache/{md5}.json</div>
+        <div class="flow-box-desc">Flat-file cache keyed by MD5(query + depth)</div>
+      </div>
+      <div class="arrow-right" style="opacity: 0.3;">&nbsp;</div>
+      <div class="flow-box pb" style="opacity: 0.5; border-style: dashed;">
+        <div class="flow-box-title">Neo4j (Planned)</div>
+        <div class="flow-box-file">Neo4j / Cypher / Bolt Driver</div>
+        <div class="flow-box-desc">Graph DB for persistent relationship storage</div>
+      </div>
+      <div class="arrow-right" style="opacity: 0.3;">&nbsp;</div>
+      <div class="flow-box pb">
+        <div class="flow-box-title">Firebase Auth</div>
+        <div class="flow-box-file">src/lib/firebase.ts</div>
+        <div class="flow-box-desc">User authentication: Login / Signup / Protected routes</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ═══════════════════════ DATA MODEL ═══════════════════════ -->
+  <div class="zone" style="background: rgba(30,41,59,0.4); border: 1px solid rgba(71,85,105,0.2); margin-top: 16px;">
+    <div class="zone-title" style="color: #94a3b8;"><span class="dot" style="background: #64748b;"></span> DATA MODEL — Pydantic ↔ TypeScript</div>
+    <table class="flow-table">
+      <thead>
+        <tr>
+          <th>Model</th>
+          <th>Backend (server/schemas.py)</th>
+          <th>Frontend (src/types.ts)</th>
+          <th>Format</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td><strong>Node</strong></td>
+          <td>id, label, type, confidence, description, avatar, primaryLinks, sources, data</td>
+          <td>id, type, label, confidence, description, avatar, primaryLinks, sources</td>
+          <td>JSON object</td>
+        </tr>
+        <tr>
+          <td><strong>Edge</strong></td>
+          <td>id, source, target, relationshipType, confidence, evidence</td>
+          <td>id, source, target, relationshipType, confidence, evidence</td>
+          <td>JSON object</td>
+        </tr>
+        <tr>
+          <td><strong>GraphResponse</strong></td>
+          <td>nodes[], edges[], stats{}</td>
+          <td>{ nodes, edges } (extracted)</td>
+          <td>JSON payload</td>
+        </tr>
+        <tr>
+          <td><strong>OSINTResult</strong></td>
+          <td>Title, Link, Snippet, Platform, Date</td>
+          <td>title, link, snippet, platform, date</td>
+          <td>JSON array</td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+
+  <!-- ═══════════════════════ LEGEND ═══════════════════════ -->
+  <div class="legend">
+    <div class="legend-item">
+      <div class="legend-color" style="background: rgba(59,130,246,0.3); border: 1px solid #3b82f6;"></div>
+      Frontend (React/TS)
+    </div>
+    <div class="legend-item">
+      <div class="legend-color" style="background: rgba(16,185,129,0.3); border: 1px solid #10b981;"></div>
+      Backend (FastAPI/Python)
+    </div>
+    <div class="legend-item">
+      <div class="legend-color" style="background: rgba(6,182,212,0.3); border: 1px solid #06b6d4;"></div>
+      Scraper Modules
+    </div>
+    <div class="legend-item">
+      <div class="legend-color" style="background: rgba(251,146,60,0.3); border: 1px solid #f97316;"></div>
+      External APIs
+    </div>
+    <div class="legend-item">
+      <div class="legend-color" style="background: rgba(168,85,247,0.3); border: 1px solid #a855f7;"></div>
+      Storage / Persistence
+    </div>
+    <div class="legend-item">
+      <div class="legend-color" style="background: rgba(239,68,68,0.3); border: 1px solid #ef4444;"></div>
+      Google OSINT
+    </div>
+  </div>
+
+</div>
+
+</body>
+</html>

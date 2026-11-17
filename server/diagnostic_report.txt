@@ -1,0 +1,146 @@
+🚀 Starting hybrid graph expansion: 'Elon Musk' (depth=3)
+✅ Found entity: Q317521
+🔍 Expanding Q317521 (depth=0/3)
+📊 Found 5 relationships for Q317521
+  ↪️ Found 5 incoming relationships for Q317521
+📊 Selected 5 balanced relationships (Limit: 5)
+  🔍 Expanding Q6318376 (depth=1/3)
+📊 Found 5 relationships for Q6318376
+  ↪️ Found 0 incoming relationships for Q6318376
+  📊 Selected 3 balanced relationships (Limit: 5)
+    🔍 Expanding Q97572429 (depth=2/3)
+📊 Found 5 relationships for Q97572429
+  ↪️ Found 0 incoming relationships for Q97572429
+    📊 Selected 4 balanced relationships (Limit: 5)
+      🔍 Expanding Q95724881 (depth=3/3)
+      🔍 Expanding Q93418989 (depth=3/3)
+  🔍 Expanding Q193701 (depth=1/3)
+📊 Found 5 relationships for Q193701
+  ↪️ Found 2 incoming relationships for Q193701
+  📊 Selected 3 balanced relationships (Limit: 5)
+    🔍 Expanding Q16950811 (depth=2/3)
+📊 Found 5 relationships for Q16950811
+  ↪️ Found 0 incoming relationships for Q16950811
+    📊 Selected 2 balanced relationships (Limit: 5)
+    🔍 Expanding Q28874479 (depth=2/3)
+📊 Found 5 relationships for Q28874479
+  ↪️ Found 0 incoming relationships for Q28874479
+    📊 Selected 3 balanced relationships (Limit: 5)
+  🔍 Expanding Q269309 (depth=1/3)
+📊 Found 5 relationships for Q269309
+  ↪️ Found 0 incoming relationships for Q269309
+  📊 Selected 2 balanced relationships (Limit: 5)
+    🔍 Expanding Q312531 (depth=2/3)
+📊 Found 5 relationships for Q312531
+  ↪️ Found 0 incoming relationships for Q312531
+    📊 Selected 2 balanced relationships (Limit: 5)
+      🔍 Expanding Q116236211 (depth=3/3)
+      ⚠️ No Wikidata data for Q116236211
+  🔍 Expanding Q483959 (depth=1/3)
+📊 Found 5 relationships for Q483959
+  ↪️ Found 2 incoming relationships for Q483959
+  📊 Selected 3 balanced relationships (Limit: 5)
+    🔍 Expanding Q93014 (depth=2/3)
+📊 Found 5 relationships for Q93014
+  ↪️ Found 5 incoming relationships for Q93014
+    📊 Selected 5 balanced relationships (Limit: 5)
+      🔍 Expanding Q4256818 (depth=3/3)
+      🔍 Expanding Q5160123 (depth=3/3)
+      🔍 Expanding Q7540297 (depth=3/3)
+      🔍 Expanding Q65085822 (depth=3/3)
+    🔍 Expanding Q16848217 (depth=2/3)
+📊 Found 5 relationships for Q16848217
+  ↪️ Found 0 incoming relationships for Q16848217
+    📊 Selected 0 balanced relationships (Limit: 5)
+    🔍 Expanding Q136418790 (depth=2/3)
+    ⚠️ No Wikidata data for Q136418790
+  🔍 Expanding Q24007468 (depth=1/3)
+📊 Found 5 relationships for Q24007468
+  ↪️ Found 0 incoming relationships for Q24007468
+  📊 Selected 3 balanced relationships (Limit: 5)
+    🔍 Expanding Q35723119 (depth=2/3)
+📊 Found 5 relationships for Q35723119
+  ↪️ Found 0 incoming relationships for Q35723119
+    📊 Selected 4 balanced relationships (Limit: 5)
+      🔍 Expanding Q104721250 (depth=3/3)
+      🔍 Expanding Q101676922 (depth=3/3)
+      🔍 Expanding Q101676766 (depth=3/3)
+    🔍 Expanding Q101676386 (depth=2/3)
+📊 Found 5 relationships for Q101676386
+  ↪️ Found 0 incoming relationships for Q101676386
+    📊 Selected 4 balanced relationships (Limit: 5)
+      🔍 Expanding Q101676127 (depth=3/3)
+      🔍 Expanding Q107055739 (depth=3/3)
+      🔍 Expanding Q107055686 (depth=3/3)
+✅ Graph built: 26 nodes, 39 edges
+DEPTH 3 RESULTS:
+Nodes: 26
+Edges: 39
+Persons: 0
+Companies: 0
+Enriched: 17
+
+--- JSON SAMPLE ---
+{
+  "id": "Q317521",
+  "label": "Elon Musk",
+  "type": "human",
+  "confidence": 1.0,
+  "description": "Elon Reeve Musk ( EE-lon; born June 28, 1971) is a businessman and entrepreneur known for his leadership of Tesla, SpaceX, Twitter, and xAI. Musk has been the wealthiest person in the world since 2021; as of January 2026, Forbes estimates his net worth to be around US$788 billion.\nBorn into a...",
+  "avatar": "https://upload.wikimedia.org/wikipedia/commons/thumb/5/5e/Elon_Musk_-_54820081119_%28cropped%29.jpg/330px-Elon_Musk_-_54820081119_%28cropped%29.jpg",
+  "primaryLinks": {
+    "website": null,
+    "linkedin": null,
+    "twitter": null,
+    "instagram": null,
+    "facebook": null
+  },
+  "sources": [
+    {
+      "title": "Eligon, John; Chutel, Lynsey (May 5, 2022).\"Elon Musk Left a South Africa That Was Rife With Misinformation and White...",
+      "url": "https://www.nytimes.com/2022/05/05/world/africa/elon-musk-south-africa.html"
+    },
+    {
+      "title": "Elliott, Hannah (March 26, 2012).\"At Home With Elon Musk: The (Soon-to-Be) Bachelor Billionaire\".Forbes.Archivedfrom ...",
+      "url": "https://www.forbes.com/sites/hannahelliott/2012/03/26/at-home-with-elon-musk-the-soon-to-be-bachelor-billionaire/"
+    },
+    {
+      "title": "His biography author Ashlee Vanceinterviewed on the TV showTriangulationon theTWiT.tvnetwork, discussion of his famil...",
+      "url": "https://twit.tv/shows/triangulation/episodes/203/"
+    },
+    {
+      "title": "Hall, Dana (April 11, 2014).\"Rocket Man: The otherworldly ambitions of Elon Musk\".The Mercury News.Archivedfrom the o...",
+      "url": "https://www.mercurynews.com/2014/04/10/2014-rocket-man-the-otherworldly-ambitions-of-elon-musk/"
+    },
+    {
+      "title": "Minks, Caroline (March 4, 2025).\"How did Elon Musk become a Canadian citizen?\".CIC News. RetrievedAugust 23,2025.",
+      "url": "https://www.cicnews.com/2025/03/how-did-elon-musk-become-a-canadian-citizen-0352253.html"
+    },
+    {
+      "title": "Hull, Dana; May, Patrick.\"Exploring the otherworldly ambitions of Elon Musk\".The Buffalo News.Archivedfrom the origin...",
+      "url": "https://buffalonews.com/business/local/exploring-the-otherworldly-ambitions-of-elon-musk/article_2fc57479-93eb-5016-b724-016b48a4f4f3.html"
+    },
+    {
+      "title": "Smith, Adam (June 28, 2021).\"50 years of Elon Musk's huge wealth, from emeralds to SpaceX and Tesla\".The Independent....",
+      "url": "https://www.independent.co.uk/life-style/gadgets-and-tech/elon-musk-birthday-ceo-tesla-b1874017.html"
+    },
+    {
+      "title": "Vargas, Chanel (March 6, 2018).\"11 Things to Know About Stunning 69-Year-Old Model Maye Musk\".Town & Country.Archived...",
+      "url": "https://www.townandcountrymag.com/style/a18205769/maye-musk-facts/"
+    },
+    {
+      "title": "Usborne, Simon (February 21, 2018).\"Meet the Musks: who's who in Elon's extended family?\".The Guardian.ISSN0261-3077....",
+      "url": "https://www.theguardian.com/technology/shortcuts/2018/feb/21/meet-elon-musk-family"
+    },
+    {
+      "title": "Friend, Tad (August 17, 2009).\"Plugged In\".The New Yorker.Archivedfrom the original on March 8, 2022.",
+      "url": "https://www.newyorker.com/magazine/2009/08/24/plugged-in"
+    }
+  ],
+  "data": {
+    "qid": "Q317521",
+    "wikipedia_url": "https://en.wikipedia.org/wiki/Elon_Musk",
+    "wikidata_url": "https://www.wikidata.org/wiki/Q317521",
+    "source": "wikidata+wikipedia"
+  }
+}

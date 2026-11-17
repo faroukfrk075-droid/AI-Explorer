@@ -1,0 +1,9 @@
+fastapi
+uvicorn
+beautifulsoup4
+requests
+pydantic
+python-multipart
+wikipedia-api
+qwikidata
+cachetools

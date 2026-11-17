@@ -1,0 +1,119 @@
+{
+  "composants": {
+    "React": {
+      "role": "Interface Utilisateur (Frontend) pour la visualisation interactive du graphe de relations et la recherche de renseignements (OSINT).",
+      "technologies": "React, Vite, TypeScript, @xyflow/react (ou modules 3D), Firebase Auth.",
+      "responsabilite": "Gérer les requêtes de l'utilisateur, afficher dynamiquement les noeuds et arêtes (DataNebula / GraphCanvas), et présenter les détails contextuels (DetailPanel, OSINTSearchModule)."
+    },
+    "FastAPI": {
+      "role": "Orchestrateur Backend et Moteur d'Intelligence (GraphScraper).",
+      "technologies": "Python 3.10+, FastAPI, Pydantic, BeautifulSoup, Requests.",
+      "responsabilite": "Exposer les endpoints REST, gérer le cache local (Vault History), orchestrer le scraping hybride (Wikidata + Wikipedia), et formater les données selon un schéma strict."
+    },
+    "Google API": {
+      "role": "Fournisseur de données OSINT.",
+      "technologies": "Google Custom Search API (JSON API).",
+      "responsabilite": "Exécuter des requêtes de dorking complexes ciblées sur des plateformes (LinkedIn, Facebook complet, pages Facebook spécifiques) pour trouver des liens externes et actualités."
+    },
+    "Neo4j": {
+      "role": "Base de Données Orientée Graphe (Logiquement ciblée / prévue).",
+      "technologies": "Neo4j / Cypher.",
+      "responsabilite": "Stocker durablement l'ensemble des réseaux relationnels extraits (Graphe sémantique). Actuellement, son rôle est temporairement supplée par un système de cache JSON local (Intelligence Vault) basé sur le hachage des requêtes."
+    }
+  },
+  "flux": [
+    {
+      "etape": "1. Interaction Utilisateur",
+      "description": "L'utilisateur saisit une requête (ex: 'Elon Musk' avec une profondeur de 2 ou une recherche cible spécifique OSINT) via l'interface React.",
+      "format_donnees": "Entrées textuelles et paramètres (query: string, depth: number, platform: string)."
+    },
+    {
+      "etape": "2. Requête Frontend vers Backend",
+      "description": "Les fonctions de service React (api.ts) envoient une requête HTTP GET synchronisée vers FastAPI.",
+      "format_donnees": "Requête HTTP GET (REST), encodage URL."
+    },
+    {
+      "etape": "3. Traitement FastAPI & Cache",
+      "description": "Le main.py intercepte la demande. Si la requête est déjà en mémoire (cache local JSON), elle est renvoyée immédiatement. Sinon, le GraphScraper (pour les graphes) ou le GoogleOSINTClient (pour l'OSINT) est déclenché.",
+      "format_donnees": "Fichiers JSON locaux en lecture (hash md5 de la requête)."
+    },
+    {
+      "etape": "4. Scraping et API Externe (Google / Wikidata / Wikipedia)",
+      "description": "Pour OSINT : Appel de l'API Google Custom Search. Pour le Graphe : Extraction structurée de Wikidata via requêtes, couplée avec du scraping de Wikipedia (BS4) et instanciation du GraphBuilder pour dériver un graphe hybride de connexions (Personal, Business).",
+      "format_donnees": "SPARQL, HTML/DOM (Parsé par BS4), JSON (API Google)."
+    },
+    {
+      "etape": "5. Modélisation Graphe (Neo4j / Transformation Cible)",
+      "description": "Les liens extraits sont qualifiés (Founders, Spouses, Associated). Ce modèle est formaté pour un stockage graphe standard (Neo4j conceptuel), où chaque entité devient un Node et chaque liaison une Edge typée.",
+      "format_donnees": "Objets Pydantic Models (Node, Edge, OSINTResult)."
+    },
+    {
+      "etape": "6. Réponse vers l'Utilisateur",
+      "description": "FastAPI sauvegarde le résultat dans le Vault, puis renvoie le payload JSON au frontend. React met à jour le React Context/Hooks et le GraphCanvas se redessine dynamiquement.",
+      "format_donnees": "Structure JSON standardisée : { nodes: [], edges: [], stats: {} }"
+    }
+  ],
+  "endpoints": {
+    "GET /api/search": {
+      "parametres": "?q={string}&depth={int}",
+      "role": "Actionne la création du graphe relationnel. Utilise Wikidata et Wikipedia pour bâtir l'arborescence, limite dynamiquement l'expansion selon la profondeur, et met en cache la réponse validée (Pydantic 'GraphResponse')."
+    },
+    "GET /api/history": {
+      "parametres": "Aucun",
+      "role": "Analyse les fichiers JSON en cache dans 'server/storage/cache', extrait les métadonnées et retourne les 10 dernières recherches uniques afin de peupler l'historique de navigation côté React."
+    },
+    "GET /api/osint/search": {
+      "parametres": "?query={string}&platform={string}",
+      "role": "Valide la présence des clés GOOGLE_API_KEY et GOOGLE_CX; interroge l'API Google Custom Search pour du dorking précis selon la plateforme cible, et envoie une liste agrégée (Pydantic 'OSINTResult')."
+    }
+  },
+  "interactions": {
+    "React_FastAPI": "Flux asynchrone REST (Fetch API). React centralise les erreurs HTTP (ex: 500 pour les credentials manquants) et intercepte les requêtes pour offrir un visuel réactif (spinners, alertes personnalisées) au travers de ses Custom Hooks.",
+    "FastAPI_GoogleAPI": "Trafic réseau sortant via la librairie Python 'requests'. Reçoit le JSON d'objets Google Search et filtre les métadonnées pour déduire les dates et snippets pertinents.",
+    "FastAPI_Neo4j": "Transformation de la connaissance non-structurée et structurée en un mapping parfait de Nœuds (Entités) et de Relations Typées (Edges = SPOUSE, FOUNDER, RELATED). La structure renvoyée par FastAPI est prête à être ingérée par un driver bolt Neo4j."
+  },
+  "risques": [
+    {
+      "risque": "Rate Limiting et Scalabilité (Scraping)",
+      "domaine": "Backend / Scraper",
+      "description": "Le croisement multi-sources (Wikipedia, Wikidata) déclenche de nombreuses requêtes externes en cascade (amplifié avec de la profondeur 3+). Risque de blocage d'IP."
+    },
+    {
+      "risque": "Forte dépendance Synchrone",
+      "domaine": "API Interne",
+      "description": "L'utilisation de 'requests' pur avec un ThreadPoolExecutor engorge l'event loop asynchrone native de FastAPI, pouvant causer des timeouts sur un multi-threading massif."
+    },
+    {
+      "risque": "Couplage local du Cache",
+      "domaine": "Architecture persistante",
+      "description": "Le stockage des résultats passe par la persistance sur le système de fichiers ('storage/cache'). Ceci n'est pas cloud-native et rendra l'application difficile à scaler sans Neo4j ou un Redis externe."
+    },
+    {
+      "risque": "Gestion des Credentials Externes",
+      "domaine": "Sécurité",
+      "description": "Les échecs de variables d'environnement (ex. GOOGLE_API_KEY) lèvent une erreur 500 et arrêtent brutalement la route d'OSINT."
+    }
+  ],
+  "recommandations": [
+    {
+      "action": "Intégration effective de Neo4j",
+      "impact": "Critique",
+      "description": "Remplacer le système JSON flat-file actuel par la librairie 'neo4j' Python (Driver Bolt), ce qui permettra d'effectuer des requêtes Cypher avancées (comme la recherche des chemins les plus courts entre entités)."
+    },
+    {
+      "action": "Passage full Async Backend",
+      "impact": "Élevé",
+      "description": "Remplacer la librairie 'requests' par 'httpx' asynchrone dans les modules (GraphBuilder, WikipediaEnricher, GoogleClient) pour optimiser FastAPI et supporter des requêtes simultanées importantes."
+    },
+    {
+      "action": "Circuit Breakers & Retries",
+      "impact": "Moyen",
+      "description": "Implémenter une bibliothèque (comme Tenacity) pour retenter dynamiquement les requêtes échouées vers Wikipedia/Wikidata ou Google, adoucissant le taux d'erreur passif."
+    },
+    {
+      "action": "Centralisation unifiée des Secrets",
+      "impact": "Moyen",
+      "description": "Utiliser un module de configuration comme Pydantic BaseSettings pour forcer une conformité stricte des '.env' et fail-fast au démarrage du serveur en cas de clés (Google, Neo4j, etc) ignorées."
+    }
+  ]
+}
