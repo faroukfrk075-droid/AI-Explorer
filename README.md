@@ -1,73 +1,148 @@
-# React + TypeScript + Vite
+# GraphSight — Relationship Explorer
 
-This template provides a minimal setup to get React working in Vite with HMR and some ESLint rules.
+GraphSight is a full-stack application that explores and visualizes the
+relationships between people, companies, and organizations as an interactive
+graph. It combines structured data from **Wikidata** with narrative
+enrichment from **Wikipedia**, and adds an **OSINT** search module.
 
-Currently, two official plugins are available:
+## ✨ Features
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Babel](https://babeljs.io/) (or [oxc](https://oxc.rs) when used in [rolldown-vite](https://vite.dev/guide/rolldown)) for Fast Refresh
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/) for Fast Refresh
+- Interactive node-link graph visualization (React Flow) with a 3D animated background (Three.js).
+- Hybrid data engine: Wikidata (structured relationships) + Wikipedia (descriptions, images, sources).
+- Recursive search with adjustable depth (1–3 levels).
+- Evidence & source citations for each relationship.
+- Local JSON caching layer for fast repeated searches.
+- Search history.
+- OSINT search across platforms via Google Custom Search.
+- Secure authentication with Firebase (protected routes).
 
-## React Compiler
+## 🧱 Tech Stack
 
-The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
+**Frontend**
+- React 19 + TypeScript + Vite
+- Tailwind CSS
+- React Flow (`@xyflow/react`), Three.js / `@react-three/fiber`
+- Firebase Authentication, React Router
+- Storybook + Vitest (testing)
 
-## Expanding the ESLint configuration
+**Backend**
+- Python 3.10+ / FastAPI
+- Wikidata & Wikipedia clients, BeautifulSoup
+- Uvicorn (ASGI server)
 
-If you are developing a production application, we recommend updating the configuration to enable type-aware lint rules:
+> Note: This project does **not** currently use LangChain or LangGraph. The
+> "graph" is a knowledge/relationship graph built with a custom scraper, not an
+> LLM/agent orchestration graph. See the roadmap below for how they could be added.
 
-```js
-export default defineConfig([
-  globalIgnores(['dist']),
-  {
-    files: ['**/*.{ts,tsx}'],
-    extends: [
-      // Other configs...
+## 📁 Project Structure
 
-      // Remove tseslint.configs.recommended and replace with this
-      tseslint.configs.recommendedTypeChecked,
-      // Alternatively, use this for stricter rules
-      tseslint.configs.strictTypeChecked,
-      // Optionally, add this for stylistic rules
-      tseslint.configs.stylisticTypeChecked,
-
-      // Other configs...
-    ],
-    languageOptions: {
-      parserOptions: {
-        project: ['./tsconfig.node.json', './tsconfig.app.json'],
-        tsconfigRootDir: import.meta.dirname,
-      },
-      // other options...
-    },
-  },
-])
+```
+.
+├── src/                # Frontend (React + TypeScript)
+│   ├── components/     # UI components (graph, panels, sidebar, ...)
+│   ├── pages/          # Landing, Login, Signup, GraphExplorer, OSINTPage
+│   ├── services/api.ts # Backend API client
+│   ├── context/        # AuthContext (Firebase)
+│   └── routes/         # App routing + protected/public routes
+├── server/             # Backend (FastAPI)
+│   ├── main.py         # App entrypoint + API endpoints
+│   ├── scraper/        # GraphScraper, GraphBuilder, Wikidata/Wikipedia clients
+│   ├── schemas.py      # Pydantic models (Node, Edge, GraphResponse)
+│   └── storage/cache/  # JSON cache (generated)
+├── .env                # Firebase config (VITE_*)
+└── package.json
 ```
 
-You can also install [eslint-plugin-react-x](https://github.com/Rel1cx/eslint-react/tree/main/packages/plugins/eslint-plugin-react-x) and [eslint-plugin-react-dom](https://github.com/Rel1cx/eslint-react/tree/main/packages/plugins/eslint-plugin-react-dom) for React-specific lint rules:
+## 🚀 Getting Started
 
-```js
-// eslint.config.js
-import reactX from 'eslint-plugin-react-x'
-import reactDom from 'eslint-plugin-react-dom'
+### Prerequisites
+- Node.js 18+ and npm
+- Python 3.10+
+- A Firebase project (config in `.env`)
+- (Optional) Google Custom Search API key + CX for OSINT (`server/.env`)
 
-export default defineConfig([
-  globalIgnores(['dist']),
-  {
-    files: ['**/*.{ts,tsx}'],
-    extends: [
-      // Other configs...
-      // Enable lint rules for React
-      reactX.configs['recommended-typescript'],
-      // Enable lint rules for React DOM
-      reactDom.configs.recommended,
-    ],
-    languageOptions: {
-      parserOptions: {
-        project: ['./tsconfig.node.json', './tsconfig.app.json'],
-        tsconfigRootDir: import.meta.dirname,
-      },
-      // other options...
-    },
-  },
-])
+### 1. Install dependencies
+```bash
+# Frontend
+npm install
+
+# Backend
+pip install -r server/requirements.txt
 ```
+
+### 2. Configure environment variables
+- Root `.env` — Firebase:
+  ```
+  VITE_FIREBASE_API_KEY=...
+  VITE_FIREBASE_AUTH_DOMAIN=...
+  VITE_FIREBASE_PROJECT_ID=...
+  VITE_FIREBASE_STORAGE_BUCKET=...
+  VITE_FIREBASE_MESSAGING_SENDER_ID=...
+  VITE_FIREBASE_APP_ID=...
+  ```
+- `server/.env` — OSINT (optional):
+  ```
+  GOOGLE_API_KEY=...
+  GOOGLE_CX=...
+  ```
+
+### 3. Run the backend (Terminal 1)
+```bash
+source .venv/Scripts/activate   # Windows (Git Bash); use .venv/bin/activate on macOS/Linux
+cd server
+uvicorn main:app --reload --port 8000
+```
+
+### 4. Run the frontend (Terminal 2)
+```bash
+npm run dev
+```
+Open http://localhost:5173.
+
+## 🔌 API Endpoints
+
+| Method | Endpoint              | Description                                  |
+|--------|-----------------------|----------------------------------------------|
+| GET    | `/api/search?q=&depth=` | Build a relationship graph for a query     |
+| GET    | `/api/history`        | Last 10 unique searches                      |
+| GET    | `/api/osint/search?query=&platform=` | OSINT results (LinkedIn, Facebook, ...) |
+
+Interactive docs: http://localhost:8000/docs
+
+## 📜 Scripts
+
+| Command                   | Action                          |
+|---------------------------|---------------------------------|
+| `npm run dev`             | Start Vite dev server           |
+| `npm run build`           | Type-check + production build   |
+| `npm run preview`         | Preview production build        |
+| `npm run lint`            | Run ESLint                      |
+| `npm run storybook`       | Start Storybook                 |
+
+## 🔮 Roadmap: Extending with LangChain / LangGraph
+
+LangChain and LangGraph are **not** used today, but they can add an
+intelligent, agentic layer on top of the existing scraper. Recommended additions
+(keep the current Wikidata/Wikipedia engine and React Flow rendering as-is):
+
+| Priority | Feature | Tech | Where |
+|----------|---------|------|-------|
+| 1 | Natural-language query → structured search params | LangChain (structured output) | `server/ai/query_parser.py` |
+| 2 | Graph-neighborhood summarization with citations | LangChain chain | new `/api/summarize` |
+| 3 | Conversational "go deeper" exploration agent | LangGraph | `server/ai/explorer_agent.py` |
+| 4 | RAG over search history (ask across past graphs) | LangChain + vector store | new `/api/ask` |
+
+**Cautions**
+- Keep *scraped facts* clearly separated from *LLM inferences* (tag inferred
+  relationships with lower confidence) to preserve evidence integrity.
+- LLM calls add latency and require API keys (add to `server/.env`); keep the
+  JSON cache in front and consider a small model for query parsing.
+
+## 🔒 Notes
+
+- Never commit `.env` files or API keys.
+- High-depth searches may hit Wikidata/Wikipedia rate limits; results are cached locally.
+
+## 📄 License
+
+Add your preferred license here (e.g., MIT).
